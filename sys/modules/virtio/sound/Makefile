@@ -27,13 +27,9 @@
 .PATH: ${SRCTOP}/sys/dev/sound/pcm
 
 KMOD=	virtio_snd
-SRCS=	virtio_snd.c
+SRCS=	virtio_snd_native.c
 SRCS+=	virtio_bus_if.h virtio_if.h
 SRCS+=	bus_if.h device_if.h
 SRCS+=	channel_if.h mixer_if.h
-RUST_SRCS=	virtio.rs sound.rs virtio_snd.rs
 
-.include "${SRCTOP}/sys/rust/kmod.rust.mk"
-
-# Must come after the include so the .rs file stays first in .ALLSRC
-libvirtio_snd.rlib: libvirtio.rlib libsound.rlib
+.include <bsd.kmod.mk>

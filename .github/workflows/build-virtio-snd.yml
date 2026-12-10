@@ -1,0 +1,78 @@
+name: Build ARM64 FreeBSD virtio_snd module
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      MAKEOBJDIRPREFIX: ${{ runner.temp }}/freebsd-obj
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install cross-build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            bmake libarchive-dev clang-18 lld-18 llvm-18
+          mkdir -p "$MAKEOBJDIRPREFIX"
+
+      - name: Build ARM64 modules
+        run: |
+          common_args=(
+            --cross-bindir=/usr/lib/llvm-18/bin
+            TARGET=arm64
+            TARGET_ARCH=aarch64
+            MACHINE=arm64
+            MACHINE_ARCH=aarch64
+            MACHINE_CPUARCH=aarch64
+            XARGS_J=-I
+            -DWITHOUT_CLEAN
+            -j"$(nproc)"
+          )
+
+          # Avoid bmake's Linux-incompatible cmd-interrupt-compat unit test.
+          TESTS=cmd-errors ./tools/build/make.py "${common_args[@]}" \
+            -C sys/modules/virtio/virtio
+          ./tools/build/make.py "${common_args[@]}" -C sys/modules/sound/sound
+          ./tools/build/make.py "${common_args[@]}" \
+            -C sys/modules/virtio/sound
+
+      - name: Verify module
+        run: |
+          module="$(find "$MAKEOBJDIRPREFIX" -type f \
+            -path '*/sys/modules/virtio/sound/virtio_snd.ko' -print -quit)"
+          test -n "$module"
+          install -m 0644 "$module" "$GITHUB_WORKSPACE/virtio_snd.ko"
+
+          readelf -h "$GITHUB_WORKSPACE/virtio_snd.ko" \
+            | tee "$RUNNER_TEMP/virtio-snd-elf-header.txt"
+          grep -Eq 'Class:.*ELF64' "$RUNNER_TEMP/virtio-snd-elf-header.txt"
+          grep -Eq 'Data:.*little endian' "$RUNNER_TEMP/virtio-snd-elf-header.txt"
+          # FreeBSD kmods are AArch64 ELF shared objects (DYN), not Linux REL modules.
+          grep -Eq 'Type:.*DYN' "$RUNNER_TEMP/virtio-snd-elf-header.txt"
+          grep -Eq 'Machine:.*AArch64' "$RUNNER_TEMP/virtio-snd-elf-header.txt"
+          readelf -SW "$GITHUB_WORKSPACE/virtio_snd.ko" \
+            | grep -q 'set_modmetadata_set'
+
+          if command -v modinfo >/dev/null 2>&1; then
+            if ! modinfo "$GITHUB_WORKSPACE/virtio_snd.ko"; then
+              echo "Linux modinfo cannot decode FreeBSD kmod metadata."
+            fi
+          fi
+          echo "FreeBSD module metadata:"
+          strings "$GITHUB_WORKSPACE/virtio_snd.ko" \
+            | grep -E '^(_module_pnp_virtio_|_virtio_snd_depend_on_|__set_modmetadata_set_sym__mod_metadata_virtio_snd_version)'
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: virtio_snd.ko
+          path: ${{ github.workspace }}/virtio_snd.ko
+          archive: false
+          if-no-files-found: error
