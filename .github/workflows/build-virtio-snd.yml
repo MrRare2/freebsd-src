@@ -34,6 +34,9 @@ jobs:
             MACHINE=arm64
             MACHINE_ARCH=aarch64
             MACHINE_CPUARCH=aarch64
+            CC="/usr/lib/llvm-18/bin/clang --target=aarch64-unknown-freebsd"
+            LD=/usr/lib/llvm-18/bin/ld.lld
+            OBJCOPY=/usr/lib/llvm-18/bin/llvm-objcopy
             XARGS_J=-I
             -DWITHOUT_CLEAN
             -j"$(nproc)"
