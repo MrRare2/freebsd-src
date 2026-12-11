@@ -487,10 +487,9 @@ vtsnd_mixer_init(struct snd_mixer *mixer)
 	struct vtsnd_softc *sc;
 
 	sc = mix_getdevinfo(mixer);
-	pcm_setflags(sc->dev, pcm_getflags(sc->dev) | SD_F_SOFTPCMVOL);
-	mix_setdevs(mixer, SOUND_MASK_PCM | SOUND_MASK_VOLUME |
-	    SOUND_MASK_RECLEV);
-	mix_setrecdevs(mixer, SOUND_MASK_RECLEV);
+	// pcm_setflags(sc->dev, pcm_getflags(sc->dev) | SD_F_SOFTPCMVOL);
+	mix_setdevs(mixer, SOUND_MASK_PCM);
+	mix_setrecdevs(mixer, 0);
 	return (0);
 }
 
@@ -927,7 +926,7 @@ vtsnd_attach(device_t dev)
 		goto fail;
 	}
 
-	pcm_setflags(dev, pcm_getflags(dev) | SD_F_MPSAFE);
+	pcm_setflags(dev, pcm_getflags(dev) | SD_F_MPSAFE | SD_F_SOFTPCMVOL);
 	pcm_init(dev, sc);
 	sc->pcm_initialized = true;
 	for (uint32_t i = 0; i < sc->stream_count; i++) {
