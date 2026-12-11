@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: BSD-2-Clause
  *
  * Copyright (c) 2025 Ayrton Muñoz
+ * Copyright (c) 2026 Mare Hatsune
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -778,13 +779,7 @@ vtsnd_tx_submit(struct vtsnd_channel *channel, struct vtsnd_tx *tx,
 		channel->queued++;
 		if (new_tx)
 			channel->inflight++;
-		device_printf(channel->sc->dev,
-        "TX SUBMIT: stream=%u queued=%u inflight=%u epoch=%u\n",
-        channel->stream_id, channel->queued,
-        channel->inflight, tx->epoch);
 		virtqueue_notify(channel->sc->queues[VTSND_TXQ]);
-		device_printf(channel->sc->dev,
-    "TX NOTIFIED: stream=%u\n", channel->stream_id);
 	}
 	mtx_unlock(&channel->sc->tx_lock);
 	return (error);
@@ -821,21 +816,12 @@ vtsnd_tx_intr(void *arg)
 	bool current, resubmitted;
 
 	sc = arg;
-	device_printf(sc->dev, "TX INTERRUPT FIRED\n");
-	
 	for (;;) {
 		mtx_lock(&sc->tx_lock);
 		tx = virtqueue_dequeue(sc->queues[VTSND_TXQ], NULL);
 		mtx_unlock(&sc->tx_lock);
 		if (tx == NULL)
 			break;
-
-		device_printf(sc->dev,
-    "TX COMPLETE: stream=%u status=%#x latency=%u epoch=%u\n",
-    tx->channel->stream_id,
-    vtsnd_gtoh32(sc, tx->status.status),
-    vtsnd_gtoh32(sc, tx->status.latency_bytes),
-    tx->epoch);
 
 		channel = tx->channel;
 		mtx_lock(&channel->lock);
