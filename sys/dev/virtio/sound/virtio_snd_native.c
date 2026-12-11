@@ -778,6 +778,10 @@ vtsnd_tx_submit(struct vtsnd_channel *channel, struct vtsnd_tx *tx,
 		channel->queued++;
 		if (new_tx)
 			channel->inflight++;
+		device_printf(channel->sc->dev,
+        "TX SUBMIT: stream=%u queued=%u inflight=%u epoch=%u\n",
+        channel->stream_id, channel->queued,
+        channel->inflight, tx->epoch);
 		virtqueue_notify(channel->sc->queues[VTSND_TXQ]);
 	}
 	mtx_unlock(&channel->sc->tx_lock);
@@ -821,6 +825,13 @@ vtsnd_tx_intr(void *arg)
 		mtx_unlock(&sc->tx_lock);
 		if (tx == NULL)
 			break;
+
+		device_printf(sc->dev,
+    "TX COMPLETE: stream=%u status=%#x latency=%u epoch=%u\n",
+    tx->channel->stream_id,
+    vtsnd_gtoh32(sc, tx->status.status),
+    vtsnd_gtoh32(sc, tx->status.latency_bytes),
+    tx->epoch);
 
 		channel = tx->channel;
 		mtx_lock(&channel->lock);
