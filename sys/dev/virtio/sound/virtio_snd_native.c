@@ -904,14 +904,23 @@ vtsnd_attach(device_t dev)
 	}
 	sc->queues_allocated = true;
 	error = virtio_setup_intr(dev, INTR_TYPE_MISC);
-	virtqueue_enable_intr(sc->queues[VTSND_TXQ]);
 	if (error != 0) {
 		device_printf(dev, "cannot setup interrupt\n");
 		goto fail;
 	}
+	virtqueue_enable_intr(sc->queues[VTSND_TXQ]);
+	memset(&config, 0, sizeof(config));
+	
+    virtio_read_device_config(dev, 0,
+        &config.jacks, sizeof(config.jacks));
+    virtio_read_device_config(dev, 4,
+        &config.streams, sizeof(config.streams));
+    virtio_read_device_config(dev, 8,
+        &config.chmaps, sizeof(config.chmaps));
+    virtio_read_device_config(dev, 12,
+        &config.controls, sizeof(config.controls));
 
-	virtio_read_device_config(dev, 0, &config, sizeof(config));
-	count = vtsnd_gtoh32(sc, config.streams);
+    count = vtsnd_gtoh32(sc, config.streams);count = vtsnd_gtoh32(sc, config.streams);
 	error = vtsnd_query_streams(sc, count);
 	if (error != 0) {
 		device_printf(dev, "cannot query PCM streams: %d\n", error);
