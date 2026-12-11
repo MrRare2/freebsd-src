@@ -926,7 +926,7 @@ vtsnd_attach(device_t dev)
 		goto fail;
 	}
 
-	pcm_setflags(dev, pcm_getflags(dev) | SD_F_MPSAFE | SD_F_SOFTPCMVOL);
+	pcm_setflags(dev, pcm_getflags(dev) | SD_F_MPSAFE | SD_F_SOFTPCMVOL | SD_F_EQ);
 	pcm_init(dev, sc);
 	sc->pcm_initialized = true;
 	for (uint32_t i = 0; i < sc->stream_count; i++) {
