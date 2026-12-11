@@ -920,7 +920,7 @@ vtsnd_attach(device_t dev)
     virtio_read_device_config(dev, 12,
         &config.controls, sizeof(config.controls));
 
-    count = vtsnd_gtoh32(sc, config.streams);count = vtsnd_gtoh32(sc, config.streams);
+    count = vtsnd_gtoh32(sc, config.streams);
 	error = vtsnd_query_streams(sc, count);
 	if (error != 0) {
 		device_printf(dev, "cannot query PCM streams: %d\n", error);
@@ -938,6 +938,11 @@ vtsnd_attach(device_t dev)
 		}
 	}
 
+	error = mixer_init(dev, &vtsnd_mixer_class, sc);
+	if (error != 0) {
+		device_printf(dev, "cannot initialize mixer\n");
+		goto fail;
+	}
 	snprintf(status, sizeof(status), "on %s",
 	    device_get_nameunit(device_get_parent(dev)));
 	error = pcm_register(dev, status);
@@ -945,11 +950,7 @@ vtsnd_attach(device_t dev)
 		device_printf(dev, "cannot register PCM device\n");
 		goto fail;
 	}
-	error = mixer_init(dev, &vtsnd_mixer_class, sc);
-	if (error != 0) {
-		device_printf(dev, "cannot initialize mixer\n");
-		goto fail;
-	}
+	
 	return (0);
 
 fail:
