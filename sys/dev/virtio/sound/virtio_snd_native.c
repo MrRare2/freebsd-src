@@ -816,12 +816,13 @@ static void
 vtsnd_tx_intr(void *arg)
 {
 	struct vtsnd_softc *sc;
-	device_printf(sc->dev, "TX INTERRUPT FIRED\n");
 	struct vtsnd_channel *channel;
 	struct vtsnd_tx *tx;
 	bool current, resubmitted;
 
 	sc = arg;
+	device_printf(sc->dev, "TX INTERRUPT FIRED\n");
+	
 	for (;;) {
 		mtx_lock(&sc->tx_lock);
 		tx = virtqueue_dequeue(sc->queues[VTSND_TXQ], NULL);
