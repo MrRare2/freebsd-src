@@ -815,8 +815,8 @@ vtsnd_tx_start(struct vtsnd_channel *channel)
 static void
 vtsnd_tx_intr(void *arg)
 {
-	device_printf(sc->dev, "TX INTERRUPT FIRED\n");
 	struct vtsnd_softc *sc;
+	device_printf(sc->dev, "TX INTERRUPT FIRED\n");
 	struct vtsnd_channel *channel;
 	struct vtsnd_tx *tx;
 	bool current, resubmitted;
