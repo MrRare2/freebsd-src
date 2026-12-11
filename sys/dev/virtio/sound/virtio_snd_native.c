@@ -484,7 +484,7 @@ CHANNEL_DECLARE(vtsnd_channel);
 static int
 vtsnd_mixer_init(struct snd_mixer *mixer)
 {
-	struct vtsnd_softc *sc;
+	// struct vtsnd_softc *sc;
 
 	// sc = mix_getdevinfo(mixer);
 	// pcm_setflags(sc->dev, pcm_getflags(sc->dev) | SD_F_SOFTPCMVOL);
