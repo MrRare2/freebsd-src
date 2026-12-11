@@ -918,6 +918,7 @@ vtsnd_attach(device_t dev)
 	}
 	sc->queues_allocated = true;
 	error = virtio_setup_intr(dev, INTR_TYPE_MISC);
+	virtqueue_enable_intr(sc->queues[VTSND_TXQ]);
 	if (error != 0) {
 		device_printf(dev, "cannot setup interrupt\n");
 		goto fail;
