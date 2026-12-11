@@ -783,6 +783,8 @@ vtsnd_tx_submit(struct vtsnd_channel *channel, struct vtsnd_tx *tx,
         channel->stream_id, channel->queued,
         channel->inflight, tx->epoch);
 		virtqueue_notify(channel->sc->queues[VTSND_TXQ]);
+		device_printf(channel->sc->dev,
+    "TX NOTIFIED: stream=%u\n", channel->stream_id);
 	}
 	mtx_unlock(&channel->sc->tx_lock);
 	return (error);
@@ -813,6 +815,7 @@ vtsnd_tx_start(struct vtsnd_channel *channel)
 static void
 vtsnd_tx_intr(void *arg)
 {
+	device_printf(sc->dev, "TX INTERRUPT FIRED\n");
 	struct vtsnd_softc *sc;
 	struct vtsnd_channel *channel;
 	struct vtsnd_tx *tx;
